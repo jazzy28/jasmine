@@ -5,6 +5,7 @@ interface Project {
   description: string
   github?: string
   links?: { label: string; url: string }[]
+  tags?: string[]
   inProgress?: boolean
 }
 
@@ -54,6 +55,18 @@ const projects: Project[] = [
       'Building an inclusive, body-respectful routine app for people navigating PMOS, focused on sustainable, individualized lifestyle habits and tracking key markers like vitamins and hemoglobin to help reduce risks like diabetes and thyroid issues.',
     inProgress: true,
   },
+  {
+    title: 'Accessible Mini-Course: How to Build a Birdhouse',
+    description:
+      'Designed a 45-minute beginner mini-course in PowerPoint teaching learners how to build a simple birdhouse in five clear steps, created as part of the selection process for the Learning and Development Assistant role at Ivey Business School. Added a dedicated American Sign Language (ASL) section to make the course more inclusive and accessible.',
+    tags: ['Instructional Design', 'Accessibility (ASL)', 'PowerPoint', 'Learning and Development'],
+    links: [
+      {
+        label: 'View Presentation',
+        url: 'https://iveyca-my.sharepoint.com/:p:/g/personal/jawatramani_msc2024_ivey_ca/cQqHKwyh3wTET6EanEBqXjRmEgUDASLppFwgQmGrLu06yG3n_w',
+      },
+    ],
+  },
 ]
 
 export default function Projects() {
@@ -61,7 +74,7 @@ export default function Projects() {
     <section id="projects" className="py-16 sm:py-24 px-4 sm:px-6 bg-warm-50 dark:bg-dark-surface">
       <div className="max-w-4xl mx-auto">
         <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-dark-text mb-8 text-center">
-          Selected Projects
+          Projects
         </h2>
 
         <div className="bg-white dark:bg-dark-bg rounded-xl shadow-sm border border-gray-100 dark:border-dark-border overflow-hidden mb-8">
@@ -154,6 +167,19 @@ export default function Projects() {
               <p className="text-sm text-gray-600 dark:text-dark-muted leading-relaxed mb-4">
                 {project.description}
               </p>
+
+              {project.tags && project.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mb-4">
+                  {project.tags.map((tag, tIdx) => (
+                    <span
+                      key={tIdx}
+                      className="px-2.5 py-1 text-xs font-medium bg-gray-100 dark:bg-dark-surface text-gray-600 dark:text-dark-muted rounded-full"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
 
               <div className="flex flex-wrap gap-2">
                 {project.github && (
