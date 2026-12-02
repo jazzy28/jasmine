@@ -82,12 +82,23 @@ export default function BeyondWork() {
               <h3 className="text-lg font-semibold text-gray-900 dark:text-dark-text mb-3">
                 Always Learning and Giving Back
               </h3>
-              <p className="text-base text-gray-600 dark:text-dark-muted leading-relaxed">
+              <p className="text-base text-gray-600 dark:text-dark-muted leading-relaxed mb-3">
                 I invest in stocks and follow global markets, read about tech and
                 world events, and mentor women in STEM with resume and job-search
                 support. Staying curious and helping others grow is a big part of
                 who I am.
               </p>
+              <a
+                href="https://topmate.io/jasmine_awatramani"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-primary-600 dark:text-primary-400 hover:underline font-medium min-h-[44px]"
+              >
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                Book a mentoring session on Topmate
+              </a>
             </div>
           </div>
         </div>
