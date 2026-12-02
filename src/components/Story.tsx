@@ -8,7 +8,7 @@ export default function Story() {
 
         <div className="space-y-5 text-base sm:text-lg text-gray-700 dark:text-dark-muted leading-relaxed">
           <p>
-            When I walked into my undergraduate Computer Science and IT classroom,
+            When I walked into my undergraduate Computer Science classroom,
             I noticed something right away: only 10 of the 70 students were women.
             That imbalance stayed with me. Early on, I dealt with imposter syndrome,
             questioning whether I belonged in a room that did not always feel built
