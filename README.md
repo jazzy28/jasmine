@@ -1,6 +1,6 @@
 # Jasmine Awatramani - Portfolio
 
-Personal portfolio website for Jasmine Awatramani, built with Vite + React + TypeScript + Tailwind CSS and hosted on GitHub Pages.
+Portfolio, built with Vite + React + TypeScript + Tailwind CSS and hosted on GitHub Pages.
 
 **Live site:** [https://jazzy28.github.io/jasmine/](https://jazzy28.github.io/jasmine/)
 
