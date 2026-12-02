@@ -1,3 +1,5 @@
+import { asset } from '../utils/assets'
+
 interface Project {
   title: string
   description: string
@@ -23,16 +25,28 @@ const projects: Project[] = [
   {
     title: 'Breast Cancer Detection using Machine Learning Algorithms',
     description:
-      'Comparing ML classification models for early-stage detection. Related IEEE paper: "Early Stage Detection of Malignant Cells: A Step Towards Better Life" (Jan 2020).',
+      'Comparing ML classification models for early-stage detection.',
     github:
       'https://github.com/jazzy28/Breast-Cancer-Detection-using-Machine-Learning-algorithms',
+    links: [
+      {
+        label: 'IEEE Paper',
+        url: 'https://ieeexplore.ieee.org/document/8974543',
+      },
+    ],
   },
   {
     title: 'Real-Time Facial Emotion Recognition System with Emoticons',
     description:
-      'CNN trained on FER2013 recognizing 6 facial emotions in real time. Related IEEE paper: "Facial Expression Recognition using Deep Learning for Children with Autism Spectrum Disorder" (Nov 2020).',
+      'CNN trained on FER2013 recognizing 6 facial emotions in real time.',
     github:
       'https://github.com/jazzy28/Realtime-facial-emotion-recognition-system-with-emoticons',
+    links: [
+      {
+        label: 'IEEE Paper',
+        url: 'https://ieeexplore.ieee.org/document/9250768',
+      },
+    ],
   },
   {
     title: 'PMOS Wellness Companion',
@@ -49,6 +63,76 @@ export default function Projects() {
         <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-dark-text mb-8 text-center">
           Selected Projects
         </h2>
+
+        <div className="bg-white dark:bg-dark-bg rounded-xl shadow-sm border border-gray-100 dark:border-dark-border overflow-hidden mb-8">
+          <div className="grid md:grid-cols-2">
+            <a
+              href="https://www.figma.com/proto/NMo8ROcGXAf4hUbi7DwzNK/FlexiHR?node-id=133-8&t=SIkF2fHr0RCwqV7i-1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block overflow-hidden"
+            >
+              <img
+                src={asset('images/flexihr-prototype.png')}
+                alt="FlexiHR Figma prototype showing the AI-powered payroll assistant interface"
+                className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300"
+              />
+            </a>
+            <div className="p-6 sm:p-8 flex flex-col justify-center">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="px-2.5 py-1 text-xs font-semibold bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 rounded-full">
+                  Featured Case Study
+                </span>
+                <span className="text-xs text-gray-500 dark:text-dark-muted">
+                  Ivey MSc Venturing Field Project (Fall 2024)
+                </span>
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-dark-text mb-1">
+                FlexiHR: AI-Powered Global Payroll Assistant
+              </h3>
+              <p className="text-sm text-gray-500 dark:text-dark-muted mb-4">
+                Prototype Co-Lead and MVP Testing Lead (Team of 6)
+              </p>
+              <ul className="space-y-3 mb-6">
+                <li className="flex gap-2 text-sm text-gray-600 dark:text-dark-muted leading-relaxed">
+                  <span className="text-primary-400 mt-[0.45em] flex-shrink-0 text-[0.7em]">&#8226;</span>
+                  <span>
+                    <strong className="text-gray-800 dark:text-gray-200">Discovery and Validation:</strong>{' '}
+                    Interviewed 15+ startup founders and industry experts; found over 70% still rely on manual payroll with compliance risks, and 43% plan to invest in payroll automation.
+                  </span>
+                </li>
+                <li className="flex gap-2 text-sm text-gray-600 dark:text-dark-muted leading-relaxed">
+                  <span className="text-primary-400 mt-[0.45em] flex-shrink-0 text-[0.7em]">&#8226;</span>
+                  <span>
+                    <strong className="text-gray-800 dark:text-gray-200">Strategy and Solution:</strong>{' '}
+                    Benchmarked Deel, Justworks, Remote, Gusto, and Rippling, then designed an AI-powered payroll, localized tax compliance, and document-verification assistant for global startup teams under 50 people, backed by a 3-phase rollout plan.
+                  </span>
+                </li>
+              </ul>
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href="https://www.figma.com/proto/NMo8ROcGXAf4hUbi7DwzNK/FlexiHR?node-id=133-8&t=SIkF2fHr0RCwqV7i-1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors min-h-[44px]"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                  Explore Figma Prototype
+                </a>
+                <a
+                  href="https://www.ivey.uwo.ca/msc/courses/venturing-field-project/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 border border-gray-300 dark:border-dark-border text-gray-700 dark:text-dark-muted hover:bg-gray-50 dark:hover:bg-dark-surface text-sm font-medium rounded-lg transition-colors min-h-[44px]"
+                >
+                  About Ivey VFP
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div className="grid gap-6 sm:grid-cols-2">
           {projects.map((project, idx) => (
