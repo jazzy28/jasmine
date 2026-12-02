@@ -61,7 +61,7 @@ export default function Projects() {
     <section id="projects" className="py-16 sm:py-24 px-4 sm:px-6 bg-warm-50 dark:bg-dark-surface">
       <div className="max-w-4xl mx-auto">
         <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-dark-text mb-8 text-center">
-          Selected Projects
+          Projects
         </h2>
 
         <div className="bg-white dark:bg-dark-bg rounded-xl shadow-sm border border-gray-100 dark:border-dark-border overflow-hidden mb-8">
