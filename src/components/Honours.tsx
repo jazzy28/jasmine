@@ -117,7 +117,7 @@ export default function Honours() {
                     key={idx}
                     className="text-sm sm:text-base text-gray-600 dark:text-dark-muted flex items-start gap-2"
                   >
-                    <span className="text-warm-500 mt-1 flex-shrink-0">&#8226;</span>
+                    <span className="text-warm-500 mt-[0.45em] flex-shrink-0 text-[0.7em]">&#8226;</span>
                     <span>{item}</span>
                   </li>
                 ))}
