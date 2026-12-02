@@ -22,7 +22,7 @@ const degrees: Degree[] = [
     degree: 'B.Tech. in Information Technology',
     date: 'Jul 2017 - Jun 2021',
     gpa: 'CGPA: 3.7/4',
-    highlights: [],
+    highlights: ['Top 10% of Class'],
   },
 ]
 

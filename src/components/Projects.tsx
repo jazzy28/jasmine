@@ -23,16 +23,28 @@ const projects: Project[] = [
   {
     title: 'Breast Cancer Detection using Machine Learning Algorithms',
     description:
-      'Comparing ML classification models for early-stage detection. Related IEEE paper: "Early Stage Detection of Malignant Cells: A Step Towards Better Life" (Jan 2020).',
+      'Comparing ML classification models for early-stage detection.',
     github:
       'https://github.com/jazzy28/Breast-Cancer-Detection-using-Machine-Learning-algorithms',
+    links: [
+      {
+        label: 'IEEE Paper',
+        url: 'https://ieeexplore.ieee.org/document/8974543',
+      },
+    ],
   },
   {
     title: 'Real-Time Facial Emotion Recognition System with Emoticons',
     description:
-      'CNN trained on FER2013 recognizing 6 facial emotions in real time. Related IEEE paper: "Facial Expression Recognition using Deep Learning for Children with Autism Spectrum Disorder" (Nov 2020).',
+      'CNN trained on FER2013 recognizing 6 facial emotions in real time.',
     github:
       'https://github.com/jazzy28/Realtime-facial-emotion-recognition-system-with-emoticons',
+    links: [
+      {
+        label: 'IEEE Paper',
+        url: 'https://ieeexplore.ieee.org/document/9250768',
+      },
+    ],
   },
   {
     title: 'PMOS Wellness Companion',
