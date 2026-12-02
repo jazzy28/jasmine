@@ -35,9 +35,9 @@ const projects: Project[] = [
       'https://github.com/jazzy28/Realtime-facial-emotion-recognition-system-with-emoticons',
   },
   {
-    title: 'PCOS Wellness Companion',
+    title: 'PMOS Wellness Companion',
     description:
-      'Building an inclusive, body-respectful routine app for people navigating PCOS, focused on sustainable, individualized lifestyle habits and tracking key markers like vitamins and hemoglobin to help reduce risks like diabetes and thyroid issues.',
+      'Building an inclusive, body-respectful routine app for people navigating PMOS, focused on sustainable, individualized lifestyle habits and tracking key markers like vitamins and hemoglobin to help reduce risks like diabetes and thyroid issues.',
     inProgress: true,
   },
 ]
