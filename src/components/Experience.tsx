@@ -158,7 +158,7 @@ export default function Experience() {
                         key={bIdx}
                         className="text-sm sm:text-base text-gray-600 dark:text-dark-muted leading-relaxed flex gap-2"
                       >
-                        <span className="text-primary-400 mt-1.5 flex-shrink-0">&#8226;</span>
+                        <span className="text-primary-400 mt-[0.45em] flex-shrink-0 text-[0.7em]">&#8226;</span>
                         <span>{bullet}</span>
                       </li>
                     ))}
