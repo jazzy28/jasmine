@@ -17,7 +17,7 @@ const skillGroups: SkillGroup[] = [
   },
   {
     category: 'AI and Automation',
-    items: ['Codex', 'Claude', 'Cursor', 'Grok Bot', 'API integrations', 'Workflow automation'],
+    items: ['Codex', 'Claude', 'Cursor', 'AI Agents', 'API integrations', 'Workflow automation'],
   },
   {
     category: 'Tools',
