@@ -152,23 +152,17 @@ export default function Experience() {
                       {role.date}
                     </span>
                   </div>
-                  {role.bullets.length === 1 ? (
-                    <p className="text-sm sm:text-base text-gray-600 dark:text-dark-muted leading-relaxed">
-                      {role.bullets[0]}
-                    </p>
-                  ) : (
-                    <ul className="space-y-2">
-                      {role.bullets.map((bullet, bIdx) => (
-                        <li
-                          key={bIdx}
-                          className="text-sm sm:text-base text-gray-600 dark:text-dark-muted leading-relaxed flex gap-2"
-                        >
-                          <span className="text-primary-400 mt-[0.45em] flex-shrink-0 text-[0.7em]">&#8226;</span>
-                          <span>{bullet}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <ul className="space-y-2">
+                    {role.bullets.map((bullet, bIdx) => (
+                      <li
+                        key={bIdx}
+                        className="text-sm sm:text-base text-gray-600 dark:text-dark-muted leading-relaxed flex gap-2"
+                      >
+                        <span className="text-primary-400 mt-[0.45em] flex-shrink-0 text-[0.7em]">&#8226;</span>
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>
