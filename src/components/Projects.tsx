@@ -67,6 +67,18 @@ const projects: Project[] = [
       },
     ],
   },
+  {
+    title: 'The Kiss, in Code',
+    description:
+      "Klimt's The Kiss rebuilt entirely from text characters with Canvas 2D and plain JavaScript, no images or libraries. A live panel types out the real source code as each layer paints, from the gold leaf background to the shimmering mandorla.",
+    tags: ['JavaScript', 'Canvas 2D', 'Generative Art', 'Creative Coding'],
+    links: [
+      {
+        label: 'View Live',
+        url: import.meta.env.BASE_URL + 'the-kiss/',
+      },
+    ],
+  },
 ]
 
 export default function Projects() {

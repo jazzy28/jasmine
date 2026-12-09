@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Kiss, in Code</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf6f0;--panel-bg:#fefdfb;--panel-border:#e8e0d4;--panel-text:#3b3226;
+  --panel-kw:#8b5cf6;--panel-str:#059669;--panel-num:#d97706;--panel-fn:#2563eb;
+  --panel-comment:#9ca3af;--panel-label:#6d5a3a;--panel-label-bg:#f5eed8;
+  --ctrl-bg:rgba(250,246,240,0.92);--ctrl-text:#3b3226;--ctrl-border:#d6cfc2;
+  --ctrl-hover:#ede7db;--overlay-bg:rgba(250,246,240,0.97);--overlay-text:#3b3226;
+  --overlay-sub:#8b7d6b;
+}
+html.dark{
+  --bg:#0f0e0d;--panel-bg:#1a1917;--panel-border:#2e2c28;--panel-text:#d4cfc5;
+  --panel-kw:#a78bfa;--panel-str:#34d399;--panel-num:#fbbf24;--panel-fn:#60a5fa;
+  --panel-comment:#6b7280;--panel-label:#c4a862;--panel-label-bg:#2a2518;
+  --ctrl-bg:rgba(15,14,13,0.92);--ctrl-text:#d4cfc5;--ctrl-border:#3e3b35;
+  --ctrl-hover:#2a2825;--overlay-bg:rgba(15,14,13,0.97);--overlay-text:#e8e0d0;
+  --overlay-sub:#9a8e7a;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:system-ui,-apple-system,sans-serif;transition:background .3s}
+#app{width:100%;height:100%;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0);
+  padding-bottom:env(safe-area-inset-bottom,0);
+  padding-left:env(safe-area-inset-left,0);
+  padding-right:env(safe-area-inset-right,0);
+}
+#credits{
+  flex-shrink:0;padding:6px 12px;text-align:center;
+  font-size:10px;line-height:1.5;color:var(--panel-label);opacity:0.7;
+  background:var(--panel-bg);border-top:1px solid var(--panel-border);
+  transition:background .3s,color .3s,border-color .3s;
+  letter-spacing:0.01em;
+}
+#canvas-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+canvas{display:block}
+#code-panel{
+  height:30vh;min-height:120px;max-height:35vh;
+  background:var(--panel-bg);border-top:1px solid var(--panel-border);
+  display:flex;flex-direction:column;overflow:hidden;transition:background .3s,border-color .3s;
+  position:relative;
+}
+#code-scroll{
+  flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 12px;
+  scrollbar-width:thin;scrollbar-color:var(--panel-border) transparent;
+}
+#code-output{
+  font-family:'SF Mono','Cascadia Code','Fira Code','Consolas',monospace;
+  font-size:12px;line-height:1.5;color:var(--panel-text);white-space:pre-wrap;
+  word-break:break-all;tab-size:2;transition:color .3s;
+}
+#controls{
+  position:fixed;top:12px;right:12px;display:flex;gap:6px;z-index:100;
+  padding-right:env(safe-area-inset-right,0);
+  padding-top:env(safe-area-inset-top,0);
+}
+#controls button{
+  width:44px;height:44px;border-radius:10px;border:1px solid var(--ctrl-border);
+  background:var(--ctrl-bg);color:var(--ctrl-text);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;transition:background .2s,border-color .2s,color .3s;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+#controls button:hover{background:var(--ctrl-hover)}
+#step-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:6px 12px;background:var(--panel-label-bg);border-bottom:1px solid var(--panel-border);
+  flex-shrink:0;transition:background .3s,color .3s,border-color .3s;
+}
+#step-label{
+  padding:0;font-size:12px;font-weight:600;color:var(--panel-label);
+  background:none;border:none;flex-shrink:0;transition:color .3s;
+  letter-spacing:0.02em;
+}
+#song-title{
+  font-size:10px;color:var(--panel-label);opacity:0.6;
+  font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:color .3s;min-width:0;
+}
+#overlay{
+  position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:var(--overlay-bg);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:opacity 0.6s;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
+}
+#overlay.fade-out{opacity:0;pointer-events:none}
+#overlay .title{font-size:clamp(20px,5vw,36px);font-weight:300;color:var(--overlay-text);margin-bottom:8px;text-align:center;letter-spacing:0.04em}
+#overlay .sub{font-size:clamp(13px,3vw,16px);color:var(--overlay-sub);margin-bottom:32px;text-align:center}
+#overlay .cta{
+  font-size:clamp(14px,3.5vw,18px);color:#b8941f;
+  animation:pulse 2s ease-in-out infinite;letter-spacing:0.06em;
+}
+@keyframes pulse{0%,100%{opacity:0.6}50%{opacity:1}}
+#yt-player{position:fixed;top:-200px;left:-200px;width:1px;height:1px;pointer-events:none}
+
+@media(max-height:500px) and (orientation:landscape){
+  #code-panel{height:35vh;min-height:100px}
+}
+@media(min-width:1024px){
+  #code-panel{max-height:30vh}
+  #code-output{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="canvas-wrap"><canvas id="c"></canvas></div>
+  <div id="code-panel">
+    <div id="step-bar">
+      <div id="step-label">Waiting to begin...</div>
+      <div id="song-title">Please, Please, Please Let Me Get What I Want - The Dream Academy</div>
+    </div>
+    <div id="code-scroll"><pre id="code-output"></pre></div>
+  </div>
+  <div id="credits">After <em>The Kiss (Der Kuss)</em> by Gustav Klimt, 1907-1908. Oil and gold leaf on canvas, Belvedere, Vienna.<br>Music: Please, Please, Please, Let Me Get What I Want by The Dream Academy. Recreated in code by Jasmine Awatramani and Grok.</div>
+</div>
+<div id="controls">
+  <button id="btn-theme" aria-label="Toggle theme" title="Toggle light/dark mode">&#9788;</button>
+  <button id="btn-play" aria-label="Play or pause music" title="Play/Pause">&#9654;</button>
+  <button id="btn-restart" aria-label="Restart music" title="Restart">&#8634;</button>
+</div>
+<div id="overlay">
+  <div class="title">The Kiss, in Code</div>
+  <div class="sub">after Gustav Klimt</div>
+  <div class="cta">tap anywhere to begin</div>
+</div>
+<div id="yt-player"></div>
+
+<script>
+(function(){
+"use strict";
+
+// ---- Theme ----
+var THEME_KEY = 'thekiss-theme';
+function getStoredTheme(){ return localStorage.getItem(THEME_KEY) }
+function setTheme(dark){
+  if(dark) document.documentElement.classList.add('dark');
+  else document.documentElement.classList.remove('dark');
+  localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+  btnTheme.textContent = dark ? '\u263E' : '\u263C';
+}
+var stored = getStoredTheme();
+var isDark = stored === 'dark';
+if(isDark) document.documentElement.classList.add('dark');
+var btnTheme = document.getElementById('btn-theme');
+btnTheme.textContent = isDark ? '\u263E' : '\u263C';
+btnTheme.addEventListener('click', function(){
+  isDark = !isDark;
+  setTheme(isDark);
+});
+
+// ---- Canvas setup ----
+var canvas = document.getElementById('c');
+var ctx = canvas.getContext('2d');
+var wrap = document.getElementById('canvas-wrap');
+var codeOutput = document.getElementById('code-output');
+var codeScroll = document.getElementById('code-scroll');
+var stepLabel = document.getElementById('step-label');
+var overlay = document.getElementById('overlay');
+var btnPlay = document.getElementById('btn-play');
+var btnRestart = document.getElementById('btn-restart');
+
+var PAINTING_W = 600;
+var PAINTING_H = 900;
+var scale = 1;
+var dpr = 1;
+var cw = PAINTING_W;
+var ch = PAINTING_H;
+var paintingDone = false;
+var shimmerRAF = 0;
+var currentStepData = null;
+
+function resizeCanvas(){
+  dpr = window.devicePixelRatio || 1;
+  var wrapW = wrap.clientWidth;
+  var wrapH = wrap.clientHeight;
+  var aspect = PAINTING_W / PAINTING_H;
+  var fitW, fitH;
+  if(wrapW / wrapH > aspect){
+    fitH = wrapH;
+    fitW = fitH * aspect;
+  } else {
+    fitW = wrapW;
+    fitH = fitW / aspect;
+  }
+  fitW = Math.floor(fitW);
+  fitH = Math.floor(fitH);
+  cw = fitW;
+  ch = fitH;
+  scale = fitW / PAINTING_W;
+  canvas.style.width = fitW + 'px';
+  canvas.style.height = fitH + 'px';
+  canvas.width = Math.floor(fitW * dpr);
+  canvas.height = Math.floor(fitH * dpr);
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+}
+
+var resizeTimer = 0;
+function onResize(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function(){
+    resizeCanvas();
+    if(paintingDone){
+      cancelAnimationFrame(shimmerRAF);
+      runAllStepsInstant();
+      startShimmer();
+    } else if(currentStepData){
+      cancelAnimationFrame(shimmerRAF);
+      replayUpToCurrentStep();
+    }
+  }, 150);
+}
+window.addEventListener('resize', onResize);
+
+resizeCanvas();
+
+// ---- YouTube Player ----
+var ytPlayer = null;
+var ytReady = false;
+var musicPlaying = false;
+var ytFailed = false;
+
+window.onYouTubeIframeAPIReady = function(){
+  try {
+    ytPlayer = new YT.Player('yt-player', {
+      height:'1',width:'1',
+      videoId:'En1IgPz1jfk',
+      playerVars:{autoplay:0,controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,showinfo:0,playsinline:1},
+      events:{
+        onReady:function(){ ytReady = true; },
+        onError:function(){ ytFailed = true; }
+      }
+    });
+  } catch(e){ ytFailed = true; }
+};
+
+var tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+tag.onerror = function(){ ytFailed = true; };
+document.head.appendChild(tag);
+
+function tryPlayMusic(){
+  if(ytFailed || !ytReady || !ytPlayer) return;
+  try{ ytPlayer.seekTo(0, true); ytPlayer.playVideo(); musicPlaying = true; updatePlayBtn(); }catch(e){}
+}
+function toggleMusic(){
+  if(!ytReady || !ytPlayer || ytFailed) return;
+  try{
+    if(musicPlaying){ ytPlayer.pauseVideo(); musicPlaying = false; }
+    else { ytPlayer.playVideo(); musicPlaying = true; }
+    updatePlayBtn();
+  }catch(e){}
+}
+function restartMusic(){
+  if(!ytReady || !ytPlayer || ytFailed) return;
+  try{ ytPlayer.seekTo(0, true); ytPlayer.playVideo(); musicPlaying = true; updatePlayBtn(); }catch(e){}
+}
+function updatePlayBtn(){
+  btnPlay.innerHTML = musicPlaying ? '&#10074;&#10074;' : '&#9654;';
+}
+btnPlay.addEventListener('click', toggleMusic);
+btnRestart.addEventListener('click', restartMusic);
+
+// ---- Painting Steps ----
+var completedSteps = [];
+var totalSteps = 7;
+
+function step1_goldBackground(instant){
+  var glyphs = ['\u2588','\u2593','\u2592','\u2591','\u00B7','\u25AE','\u2666','+'];
+  var golds = ['#c5a228','#d4af37','#e6c74c','#b8941f','#dab94e','#c9a830','#f0d060','#b08618'];
+  var rows = 90, cols = 60;
+  var cellW = PAINTING_W / cols;
+  var cellH = PAINTING_H / rows;
+  var fontSize = Math.max(6, cellH * 0.9);
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  var idx = 0;
+  var total = rows * cols;
+  function drawBatch(){
+    var end = instant ? total : Math.min(idx + 180, total);
+    for(; idx < end; idx++){
+      var r = Math.floor(idx / cols);
+      var c = idx % cols;
+      var x = c * cellW + cellW/2;
+      var y = r * cellH + cellH/2;
+      var noise = Math.sin(r*0.3)*0.3 + Math.cos(c*0.4)*0.3 + Math.sin((r+c)*0.15)*0.4;
+      var gi = Math.floor((noise+1)/2 * golds.length) % golds.length;
+      var ci = (r * 7 + c * 13) % glyphs.length;
+      ctx.font = fontSize + 'px serif';
+      ctx.fillStyle = golds[gi];
+      ctx.globalAlpha = 0.5 + noise * 0.25;
+      ctx.fillText(glyphs[ci], x, y);
+    }
+    ctx.globalAlpha = 1;
+    if(idx >= total) return true;
+    return false;
+  }
+  return drawBatch;
+}
+
+function step2_goldenMandorla(instant){
+  var cx = PAINTING_W / 2;
+  var cy = PAINTING_H * 0.42;
+  var rx = PAINTING_W * 0.32;
+  var ry = PAINTING_H * 0.38;
+  var glyphs = ['\u2605','\u2736','\u2733','\u2734','\u2726','\u00B0','\u25C6'];
+  var golds = ['#f5e06c','#ffd700','#e6c74c','#f0d860','#dbb530','#fff1a0','#ecd050'];
+  var points = [];
+  for(var a = 0; a < Math.PI * 2; a += 0.015){
+    for(var d = 0.6; d <= 1.0; d += 0.08){
+      var px = cx + Math.cos(a) * rx * d;
+      var py = cy + Math.sin(a) * ry * d;
+      if(d > 0.85){
+        points.push({x:px, y:py, s:Math.random()*6+6, g:true});
+      }
+    }
+  }
+  for(var i = 0; i < 300; i++){
+    var ang = Math.random() * Math.PI * 2;
+    var dist = Math.random() * 0.55 + 0.45;
+    points.push({x: cx + Math.cos(ang)*rx*dist, y: cy + Math.sin(ang)*ry*dist, s:Math.random()*5+4, g:false});
+  }
+  var idx = 0;
+  function drawBatch(){
+    var end = instant ? points.length : Math.min(idx + 40, points.length);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    for(; idx < end; idx++){
+      var p = points[idx];
+      var gi = idx % glyphs.length;
+      var ci = idx % golds.length;
+      ctx.font = p.s + 'px serif';
+      ctx.fillStyle = golds[ci];
+      ctx.globalAlpha = p.g ? 0.9 : 0.5 + Math.random()*0.3;
+      ctx.fillText(glyphs[gi], p.x, p.y);
+    }
+    ctx.globalAlpha = 1;
+    return idx >= points.length;
+  }
+  return drawBatch;
+}
+
+function step3_flowerMeadow(instant){
+  var meadowTop = PAINTING_H * 0.75;
+  var meadowBot = PAINTING_H;
+  var flowers = ['\u273F','\u2740','*','\u2022','\u00B7','\u2663','\u2698'];
+  var greens = ['#2d6a2d','#3a8c3a','#4a9e4a','#1e5e1e','#5ab05a','#2f7a2f'];
+  var pinks = ['#e84393','#fd79a8','#d63384','#c44dae','#f06c9f'];
+  var yellows = ['#ffd700','#f0c040','#e6b422','#fcc201'];
+  var blues = ['#6c5ce7','#a29bfe','#5f4fcf'];
+  var items = [];
+  for(var y = meadowTop; y < meadowBot; y += 5){
+    for(var x = 0; x < PAINTING_W; x += 5){
+      var depth = (y - meadowTop) / (meadowBot - meadowTop);
+      if(Math.random() < 0.6 + depth * 0.3){
+        var isFlower = Math.random() < 0.35;
+        var color;
+        if(isFlower){
+          var pick = Math.random();
+          if(pick < 0.4) color = pinks[Math.floor(Math.random()*pinks.length)];
+          else if(pick < 0.7) color = yellows[Math.floor(Math.random()*yellows.length)];
+          else color = blues[Math.floor(Math.random()*blues.length)];
+        } else {
+          color = greens[Math.floor(Math.random()*greens.length)];
+        }
+        items.push({x:x, y:y, flower:isFlower, color:color, size: 4 + depth*5 + Math.random()*3});
+      }
+    }
+  }
+  var idx = 0;
+  function drawBatch(){
+    var end = instant ? items.length : Math.min(idx + 120, items.length);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    for(; idx < end; idx++){
+      var it = items[idx];
+      var fi = it.flower ? (idx % 3) : (3 + idx % 4);
+      ctx.font = it.size + 'px serif';
+      ctx.fillStyle = it.color;
+      ctx.globalAlpha = 0.7 + Math.random()*0.3;
+      ctx.fillText(flowers[fi], it.x, it.y);
+    }
+    ctx.globalAlpha = 1;
+    return idx >= items.length;
+  }
+  return drawBatch;
+}
+
+function step4_hisRobe(instant){
+  var glyphs = ['\u2588','\u2593','\u2592','\u25AE','\u25A0','\u2586'];
+  var blacks = ['#1a1a1a','#222','#2a2a2a','#111','#191919'];
+  var whites = ['#f5f5f0','#eee8d5','#fdf6e3','#e8e4dc','#ddd8cc'];
+  var golds = ['#c5a228','#d4af37','#b8941f'];
+  var bodyLeft = PAINTING_W * 0.30;
+  var bodyRight = PAINTING_W * 0.52;
+  var bodyTop = PAINTING_H * 0.15;
+  var bodyBottom = PAINTING_H * 0.72;
+  var items = [];
+  for(var y = bodyTop; y < bodyBottom; y += 5){
+    var t = (y - bodyTop) / (bodyBottom - bodyTop);
+    var curveL = bodyLeft + Math.sin(t * Math.PI) * (-15 + t * 10);
+    var curveR = bodyRight + Math.sin(t * Math.PI * 0.7) * (10) - t * 15;
+    for(var x = curveL; x < curveR; x += 5){
+      var relX = (x - curveL) / (curveR - curveL);
+      var blockPattern = (Math.floor(y/14) + Math.floor(x/14)) % 2 === 0;
+      var isGold = Math.random() < 0.08;
+      var color;
+      if(isGold) color = golds[Math.floor(Math.random()*golds.length)];
+      else if(blockPattern) color = blacks[Math.floor(Math.random()*blacks.length)];
+      else color = whites[Math.floor(Math.random()*whites.length)];
+      items.push({x:x, y:y, color:color, size: 5 + Math.random()*3, gi: Math.floor(Math.random()*glyphs.length)});
+    }
+  }
+  var idx = 0;
+  function drawBatch(){
+    var end = instant ? items.length : Math.min(idx + 100, items.length);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    for(; idx < end; idx++){
+      var it = items[idx];
+      ctx.font = 'bold ' + it.size + 'px monospace';
+      ctx.fillStyle = it.color;
+      ctx.globalAlpha = 0.85;
+      ctx.fillText(glyphs[it.gi], it.x, it.y);
+    }
+    ctx.globalAlpha = 1;
+    return idx >= items.length;
+  }
+  return drawBatch;
+}
+
+function step5_herDress(instant){
+  var glyphs = ['o','O','\u25CB','\u25CE','\u25CF','\u25C9','\u00B0','\u2299'];
+  var reds = ['#e74c3c','#c0392b','#ff6b6b','#d63031','#b83227'];
+  var blues = ['#2980b9','#3498db','#6c5ce7','#0984e3','#4a69bd'];
+  var purples = ['#8e44ad','#9b59b6','#a29bfe','#6c5ce7','#7c3aed'];
+  var greens = ['#27ae60','#2ecc71','#00b894','#00a86b'];
+  var golds = ['#f1c40f','#f39c12','#d4af37','#e6c74c'];
+  var dressLeft = PAINTING_W * 0.42;
+  var dressRight = PAINTING_W * 0.72;
+  var dressTop = PAINTING_H * 0.30;
+  var dressBottom = PAINTING_H * 0.78;
+  var items = [];
+  for(var y = dressTop; y < dressBottom; y += 5){
+    var t = (y - dressTop) / (dressBottom - dressTop);
+    var spread = Math.sin(t * Math.PI * 0.8) * 20;
+    var curveL = dressLeft - spread * 0.3 + t * 5;
+    var curveR = dressRight + spread - t * 10;
+    for(var x = curveL; x < curveR; x += 5){
+      var pick = Math.random();
+      var color;
+      if(pick < 0.25) color = reds[Math.floor(Math.random()*reds.length)];
+      else if(pick < 0.45) color = blues[Math.floor(Math.random()*blues.length)];
+      else if(pick < 0.65) color = purples[Math.floor(Math.random()*purples.length)];
+      else if(pick < 0.80) color = greens[Math.floor(Math.random()*greens.length)];
+      else color = golds[Math.floor(Math.random()*golds.length)];
+      items.push({x:x, y:y, color:color, size: 4 + Math.random()*4, gi: Math.floor(Math.random()*glyphs.length)});
+    }
+  }
+  var idx = 0;
+  function drawBatch(){
+    var end = instant ? items.length : Math.min(idx + 100, items.length);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    for(; idx < end; idx++){
+      var it = items[idx];
+      ctx.font = it.size + 'px serif';
+      ctx.fillStyle = it.color;
+      ctx.globalAlpha = 0.8 + Math.random()*0.2;
+      ctx.fillText(glyphs[it.gi], it.x, it.y);
+    }
+    ctx.globalAlpha = 1;
+    return idx >= items.length;
+  }
+  return drawBatch;
+}
+
+function step6_facesHandsHair(instant){
+  var skinTones = ['#f4c5a0','#e8b08a','#f0d0b0','#dba87a','#f5d5b5','#d4a070'];
+  var hairDark = ['#2c1a0e','#3b2210','#1a0f06','#4a3015','#2e1c0d'];
+  var hairGold = ['#c5a228','#d4af37','#b8941f','#e0c050'];
+  var lipColor = ['#c0392b','#e74c3c','#b83227'];
+  var items = [];
+
+  // His head (bent down, slightly left of center)
+  var headCX = PAINTING_W * 0.40;
+  var headCY = PAINTING_H * 0.17;
+  var headR = 28;
+  for(var a = 0; a < Math.PI*2; a += 0.12){
+    for(var d = 0; d < headR; d += 3){
+      var px = headCX + Math.cos(a)*d*1.0;
+      var py = headCY + Math.sin(a)*d*1.15;
+      items.push({x:px,y:py,color:skinTones[Math.floor(Math.random()*skinTones.length)],size:3+Math.random()*2,ch:',',type:'skin'});
+    }
+  }
+
+  // His hair (dark, short, on top of head)
+  for(var a = -Math.PI; a < 0; a += 0.08){
+    for(var d = headR*0.6; d < headR*1.3; d += 3){
+      var px = headCX + Math.cos(a)*d;
+      var py = headCY + Math.sin(a)*d*1.1 - 5;
+      items.push({x:px,y:py,color:hairDark[Math.floor(Math.random()*hairDark.length)],size:3+Math.random()*2,ch:'~',type:'hair'});
+    }
+  }
+
+  // Her head (tilted right, slightly lower, he's kissing her forehead)
+  var herCX = PAINTING_W * 0.52;
+  var herCY = PAINTING_H * 0.24;
+  for(var a = 0; a < Math.PI*2; a += 0.12){
+    for(var d = 0; d < 25; d += 3){
+      var px = herCX + Math.cos(a)*d;
+      var py = herCY + Math.sin(a)*d*1.1;
+      items.push({x:px,y:py,color:skinTones[Math.floor(Math.random()*skinTones.length)],size:3+Math.random()*2,ch:'.',type:'skin'});
+    }
+  }
+
+  // Her flowing hair (golden, cascading down right side)
+  for(var y = herCY - 20; y < herCY + 100; y += 3){
+    for(var x = herCX + 10; x < herCX + 50; x += 3){
+      var wave = Math.sin(y * 0.08) * 8;
+      items.push({x:x+wave,y:y,color:hairGold[Math.floor(Math.random()*hairGold.length)],size:3+Math.random()*3,ch:'~',type:'hair'});
+    }
+  }
+
+  // His hands (one cupping her face, one on her head)
+  // Hand on her face
+  for(var i = 0; i < 40; i++){
+    var hx = herCX - 15 + Math.random()*20;
+    var hy = herCY + 5 + Math.random()*15;
+    items.push({x:hx,y:hy,color:skinTones[Math.floor(Math.random()*skinTones.length)],size:3+Math.random()*2,ch:'.',type:'skin'});
+  }
+  // Hand on her head
+  for(var i = 0; i < 30; i++){
+    var hx = herCX - 5 + Math.random()*15;
+    var hy = herCY - 15 + Math.random()*10;
+    items.push({x:hx,y:hy,color:skinTones[Math.floor(Math.random()*skinTones.length)],size:3+Math.random()*2,ch:'.',type:'skin'});
+  }
+
+  // Her eyes (closed)
+  items.push({x:herCX+2,y:herCY-2,color:'#2c1a0e',size:3,ch:'\u2500',type:'feature'});
+  // Her lips
+  items.push({x:herCX+5,y:herCY+8,color:lipColor[0],size:3,ch:'\u223C',type:'feature'});
+  // His closed eyes
+  items.push({x:headCX+5,y:headCY+2,color:'#2c1a0e',size:3,ch:'\u2500',type:'feature'});
+
+  // Neck and shoulders connecting to body
+  for(var y = headCY + headR; y < PAINTING_H * 0.26; y += 3){
+    for(var x = headCX - 12; x < headCX + 12; x += 4){
+      items.push({x:x,y:y,color:skinTones[Math.floor(Math.random()*skinTones.length)],size:3,ch:',',type:'skin'});
+    }
+  }
+
+  var idx = 0;
+  function drawBatch(){
+    var end = instant ? items.length : Math.min(idx + 30, items.length);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    for(; idx < end; idx++){
+      var it = items[idx];
+      ctx.font = it.size + 'px ' + (it.type === 'hair' ? 'serif' : 'monospace');
+      ctx.fillStyle = it.color;
+      ctx.globalAlpha = it.type === 'feature' ? 1 : 0.85;
+      ctx.fillText(it.ch, it.x, it.y);
+    }
+    ctx.globalAlpha = 1;
+    return idx >= items.length;
+  }
+  return drawBatch;
+}
+
+function step7_shimmerDetails(instant){
+  var glyphs = ['\u2727','\u2728','\u2729','\u00B7','\u2022','\u2605'];
+  var golds = ['#ffd700','#f5e06c','#fff1a0','#f0d860','#ffe44d','#fce38a'];
+  var items = [];
+  for(var i = 0; i < 200; i++){
+    var cx = PAINTING_W/2;
+    var cy = PAINTING_H*0.42;
+    var ang = Math.random()*Math.PI*2;
+    var rx = PAINTING_W*0.34;
+    var ry = PAINTING_H*0.40;
+    var dist = 0.3 + Math.random()*0.75;
+    items.push({
+      x: cx + Math.cos(ang)*rx*dist + (Math.random()-0.5)*20,
+      y: cy + Math.sin(ang)*ry*dist + (Math.random()-0.5)*20,
+      size: 3 + Math.random()*6,
+      gi: Math.floor(Math.random()*glyphs.length),
+      ci: Math.floor(Math.random()*golds.length),
+      alpha: 0.3 + Math.random()*0.5
+    });
+  }
+  // Edge sparkle along mandorla rim
+  for(var a = 0; a < Math.PI*2; a += 0.05){
+    items.push({
+      x: PAINTING_W/2 + Math.cos(a)*PAINTING_W*0.33 + (Math.random()-0.5)*6,
+      y: PAINTING_H*0.42 + Math.sin(a)*PAINTING_H*0.39 + (Math.random()-0.5)*6,
+      size: 2 + Math.random()*4,
+      gi: Math.floor(Math.random()*glyphs.length),
+      ci: Math.floor(Math.random()*golds.length),
+      alpha: 0.4 + Math.random()*0.4
+    });
+  }
+  var idx = 0;
+  function drawBatch(){
+    var end = instant ? items.length : Math.min(idx + 20, items.length);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    for(; idx < end; idx++){
+      var it = items[idx];
+      ctx.font = it.size + 'px serif';
+      ctx.fillStyle = golds[it.ci];
+      ctx.globalAlpha = it.alpha;
+      ctx.fillText(glyphs[it.gi], it.x, it.y);
+    }
+    ctx.globalAlpha = 1;
+    return idx >= items.length;
+  }
+  return drawBatch;
+}
+
+var stepFunctions = [step1_goldBackground, step2_goldenMandorla, step3_flowerMeadow, step4_hisRobe, step5_herDress, step6_facesHandsHair, step7_shimmerDetails];
+var stepNames = ['gold leaf background','golden mandorla halo','the flower meadow','his robe of rectangles','her dress of circles','faces, hands, and hair','shimmer and final details'];
+
+// ---- Code Panel Typewriter ----
+function getSourceOf(fn){
+  var src = fn.toString();
+  // Clean up indentation for display
+  var lines = src.split('\n');
+  // Find minimum indentation (ignoring empty lines)
+  var minIndent = Infinity;
+  for(var i = 1; i < lines.length; i++){
+    if(lines[i].trim().length === 0) continue;
+    var m = lines[i].match(/^(\s*)/);
+    if(m && m[1].length < minIndent) minIndent = m[1].length;
+  }
+  if(minIndent < Infinity && minIndent > 0){
+    lines = lines.map(function(l, i){
+      if(i === 0) return l;
+      return l.substring(Math.min(minIndent, l.length));
+    });
+  }
+  return lines.join('\n');
+}
+
+var typingActive = false;
+var typeTimer = 0;
+
+function typeCode(src, stepNum, cb){
+  typingActive = true;
+  stepLabel.textContent = 'Step ' + stepNum + ' of ' + totalSteps + ': ' + stepNames[stepNum - 1];
+  codeOutput.textContent = '';
+  var idx = 0;
+  var speed = Math.max(1, Math.floor(2000 / src.length));
+  if(speed < 1) speed = 1;
+  var chunkSize = Math.max(1, Math.ceil(src.length / 600));
+
+  function typeNext(){
+    if(idx < src.length){
+      var end = Math.min(idx + chunkSize, src.length);
+      codeOutput.textContent += src.substring(idx, end);
+      idx = end;
+      codeScroll.scrollTop = codeScroll.scrollHeight;
+      typeTimer = setTimeout(typeNext, speed);
+    } else {
+      typingActive = false;
+      if(cb) cb();
+    }
+  }
+  typeNext();
+}
+
+// ---- Run painting steps sequentially ----
+function runStep(stepIdx, cb){
+  if(stepIdx >= stepFunctions.length){
+    if(cb) cb();
+    return;
+  }
+  currentStepData = {stepIdx: stepIdx};
+  completedSteps.push(stepIdx);
+  var fn = stepFunctions[stepIdx];
+  var src = getSourceOf(fn);
+  var batcher = fn(false);
+
+  // Start typing and painting together
+  var paintDone = false;
+  var typeDone = false;
+
+  function checkBoth(){
+    if(paintDone && typeDone){
+      setTimeout(function(){ runStep(stepIdx + 1, cb); }, 300);
+    }
+  }
+
+  typeCode(src, stepIdx + 1, function(){ typeDone = true; checkBoth(); });
+
+  function animatePaint(){
+    var done = batcher();
+    if(done){
+      paintDone = true;
+      checkBoth();
+    } else {
+      requestAnimationFrame(animatePaint);
+    }
+  }
+  requestAnimationFrame(animatePaint);
+}
+
+function runAllStepsInstant(){
+  ctx.clearRect(0, 0, PAINTING_W, PAINTING_H);
+  for(var i = 0; i < stepFunctions.length; i++){
+    var batcher = stepFunctions[i](true);
+    while(!batcher()){}
+  }
+}
+
+function replayUpToCurrentStep(){
+  ctx.clearRect(0, 0, PAINTING_W, PAINTING_H);
+  for(var i = 0; i < completedSteps.length; i++){
+    var batcher = stepFunctions[completedSteps[i]](true);
+    while(!batcher()){}
+  }
+}
+
+// ---- Shimmer loop ----
+function startShimmer(){
+  var glyphs = ['\u2727','\u2728','\u00B7','\u2605'];
+  var golds = ['#ffd700','#f5e06c','#fff1a0','#f0d860'];
+  var cx = PAINTING_W/2, cy = PAINTING_H*0.42;
+  var rx = PAINTING_W*0.30, ry = PAINTING_H*0.36;
+  var particles = [];
+  for(var i = 0; i < 30; i++){
+    particles.push({
+      ang: Math.random()*Math.PI*2,
+      dist: 0.3 + Math.random()*0.7,
+      phase: Math.random()*Math.PI*2,
+      speed: 0.005 + Math.random()*0.01,
+      size: 3 + Math.random()*5,
+      gi: Math.floor(Math.random()*glyphs.length),
+      ci: Math.floor(Math.random()*golds.length)
+    });
+  }
+  var t = 0;
+  function frame(){
+    // Redraw full painting, then overlay shimmer
+    runAllStepsInstant();
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    for(var i = 0; i < particles.length; i++){
+      var p = particles[i];
+      var alpha = 0.2 + 0.4 * Math.sin(t * p.speed * 60 + p.phase);
+      if(alpha < 0.05) continue;
+      var x = cx + Math.cos(p.ang + t*p.speed)*rx*p.dist;
+      var y = cy + Math.sin(p.ang + t*p.speed)*ry*p.dist;
+      ctx.font = p.size + 'px serif';
+      ctx.fillStyle = golds[p.ci];
+      ctx.globalAlpha = alpha;
+      ctx.fillText(glyphs[p.gi], x, y);
+    }
+    ctx.globalAlpha = 1;
+    t++;
+    shimmerRAF = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+// ---- Begin ----
+var started = false;
+
+function beginExperience(){
+  if(started) return;
+  started = true;
+  overlay.classList.add('fade-out');
+  setTimeout(function(){ overlay.style.display = 'none'; }, 700);
+  tryPlayMusic();
+  runStep(0, function(){
+    paintingDone = true;
+    stepLabel.textContent = 'Complete. 7 of 7 steps painted with code.';
+    startShimmer();
+  });
+}
+
+overlay.addEventListener('click', beginExperience);
+overlay.addEventListener('touchend', function(e){ e.preventDefault(); beginExperience(); });
+
+})();
+</script>
+</body>
+</html>
